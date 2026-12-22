@@ -3,9 +3,9 @@
 // modules are untyped static ES modules (allowJs is off), so type checks add nothing here;
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { describe, it, expect, vi } from 'vitest';
-import * as meta from '../public/games/vanguardduel/meta.js';
-import { createBattle, levelOf, chapterOf } from '../public/games/vanguardduel/engine.js';
-import { remainingHpTime } from '../public/games/vanguardduel/roster.js';
+import * as meta from '../meta.js';
+import { createBattle, levelOf, chapterOf } from '../engine.js';
+import { remainingHpTime } from '../roster.js';
 
 const now = Date.UTC(2026,11,15,14,30,10);
 function simulatedFinish(won) {

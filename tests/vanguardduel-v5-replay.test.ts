@@ -3,7 +3,7 @@
 // modules are untyped static ES modules (allowJs is off), so type checks add nothing here;
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import * as meta from '../meta.js';
 
 const noon = Date.UTC(2026, 11, 16, 12);
 // End-of-battle snapshot: who fell (and stayed down), who fell and was

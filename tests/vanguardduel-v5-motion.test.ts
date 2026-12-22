@@ -5,11 +5,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as T from 'three';
-import { starterDeck } from '../public/games/vanguardduel/cards.js';
-import { createBattle, resolveRound } from '../public/games/vanguardduel/engine.js';
-import { MELEE_LEAD, PACE, RANGED_LEAD, flightOf, meleeMotion, rangedMotion, recoilCurve, timeline } from '../public/games/vanguardduel/animator.js';
-import { RECIPES, makeHero } from '../public/games/vanguardduel/heroes3d.js';
-import { pose } from '../public/games/vanguardduel/pose.js';
+import { starterDeck } from '../cards.js';
+import { createBattle, resolveRound } from '../engine.js';
+import { MELEE_LEAD, PACE, RANGED_LEAD, flightOf, meleeMotion, rangedMotion, recoilCurve, timeline } from '../animator.js';
+import { RECIPES, makeHero } from '../heroes3d.js';
+import { pose } from '../pose.js';
 
 const deck = (hero, ids = []) => ({ hero, cards: [...new Set([...ids, ...starterDeck(hero)])].slice(0, 4) });
 function clips(hero, ids) {
@@ -102,7 +102,7 @@ describe('v5 smooth anime heroes', () => {
     expect(build('swd', 1).team.ring).not.toBe(r.swd.team.ring);
   });
   it('uses smooth surfaces only: no boxes, low-poly solids or flat shading', () => {
-    const src = ['heroes3d.js', 'rig.js'].map(f => readFileSync(new URL('../public/games/vanguardduel/' + f, import.meta.url), 'utf8')).join('\n');
+    const src = ['heroes3d.js', 'rig.js'].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
     expect(src).not.toMatch(/BoxGeometry|OctahedronGeometry|IcosahedronGeometry|flatShading/);
     for (const used of ['LatheGeometry', 'CatmullRomCurve3', 'ExtrudeGeometry', 'SkinnedMesh', 'MeshToonMaterial']) expect(src).toContain(used);
   });

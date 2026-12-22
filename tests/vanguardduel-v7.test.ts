@@ -4,15 +4,15 @@
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BY_ID, CARDS, HEROES, starterDeck, targetLabels } from '../public/games/vanguardduel/cards.js';
-import { BEATS, MATCHUP, advantage, createBattle, damageFor, matchup, quote, resolveRound, suddenDeath } from '../public/games/vanguardduel/engine.js';
-import { explain, explained } from '../public/games/vanguardduel/actions.js';
-import { artHero, cardBack, cardVisual, targetBadge } from '../public/games/vanguardduel/cardview.js';
-import { DEAL, EXEC_ZOOM } from '../public/games/vanguardduel/animator.js';
-import { injuryOptions } from '../public/games/vanguardduel/roster.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { BY_ID, CARDS, HEROES, starterDeck, targetLabels } from '../cards.js';
+import { BEATS, MATCHUP, advantage, createBattle, damageFor, matchup, quote, resolveRound, suddenDeath } from '../engine.js';
+import { explain, explained } from '../actions.js';
+import { artHero, cardBack, cardVisual, targetBadge } from '../cardview.js';
+import { DEAL, EXEC_ZOOM } from '../animator.js';
+import { injuryOptions } from '../roster.js';
+import * as meta from '../meta.js';
 
-const css = name => readFileSync(new URL(`../public/games/vanguardduel/${name}`, import.meta.url), 'utf8');
+const css = name => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const fighter = role => ({ role, status: [], skill: 0 });
 const ROLES = ['Vanguard', 'Skirmisher', 'Marksman', 'Arcane'];
 

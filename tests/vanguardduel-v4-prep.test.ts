@@ -4,10 +4,10 @@
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BY_ID, HEROES } from '../public/games/vanguardduel/cards.js';
-import { PREP_FILTERS, compatible, miniCard, synergy } from '../public/games/vanguardduel/collection.js';
-import { rosterViews } from '../public/games/vanguardduel/roster.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { BY_ID, HEROES } from '../cards.js';
+import { PREP_FILTERS, compatible, miniCard, synergy } from '../collection.js';
+import { rosterViews } from '../roster.js';
+import * as meta from '../meta.js';
 
 // Just enough of the dialog for the stage modal's render and in-place refresh.
 function stageModal(p) {
@@ -136,7 +136,7 @@ describe('v4 save and tutorial rules', () => {
 
   it('offers 1× and 1.5× battle speeds and reports 10-node levels to the playtest wrapper', () => {
     expect(meta.BATTLE_SPEEDS).toEqual([1, 1.5]);
-    const html = readFileSync(new URL('../public/games/vanguardduel/index.html', import.meta.url), 'utf8');
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     expect(html).toContain('(chapter - 1) * 10 + stage');
     expect(HEROES.char_healer.name).toBe('Healer');
   });

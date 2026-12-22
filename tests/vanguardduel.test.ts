@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 // These are the very same unbundled ES modules served to the iframe. The
 // app excludes public/ and has allowJs disabled.
 // @ts-expect-error Static game module without declarations.
-import { advantage, compareOrder, createBattle, critChance, damageFor, focusPart, lastStandTicks, planningView, quote, resolveRound, secondChance, turnOrder } from '../public/games/vanguardduel/engine.js';
+import { advantage, compareOrder, createBattle, critChance, damageFor, focusPart, lastStandTicks, planningView, quote, resolveRound, secondChance, turnOrder } from '../engine.js';
 // @ts-expect-error Static game module without declarations.
-import { BY_ID, CARDS, HEROES, canEquip, starterDeck, validDeck } from '../public/games/vanguardduel/cards.js';
+import { BY_ID, CARDS, HEROES, canEquip, starterDeck, validDeck } from '../cards.js';
 // @ts-expect-error Static game module without declarations.
-import { choosePlan } from '../public/games/vanguardduel/ai.js';
+import { choosePlan } from '../ai.js';
 // @ts-expect-error Static game module without declarations.
-import * as meta from '../public/games/vanguardduel/meta.js';
+import * as meta from '../meta.js';
 
 type Card = { id: string; pool: string; attack: number; rarity: string; cost: number; shield: number };
 type Copy = { key: number; id: string; owner: number };

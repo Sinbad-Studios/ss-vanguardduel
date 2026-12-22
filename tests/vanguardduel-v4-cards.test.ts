@@ -3,9 +3,9 @@
 // modules are untyped static ES modules (allowJs is off), so type checks add nothing here;
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { describe, expect, it } from 'vitest';
-import { ALLY_RULES, BY_ID, CARDS, TargetRule, canEquip, starterDeck, targetLabels } from '../public/games/vanguardduel/cards.js';
-import { TargetResolver, createBattle, resolveRound } from '../public/games/vanguardduel/engine.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { ALLY_RULES, BY_ID, CARDS, TargetRule, canEquip, starterDeck, targetLabels } from '../cards.js';
+import { TargetResolver, createBattle, resolveRound } from '../engine.js';
+import * as meta from '../meta.js';
 
 const V4 = {
   ultimates: ['card_swd_excalibur_nova', 'card_arc_celestial_rain', 'card_tnk_titan_bastion', 'card_hlr_miracle_revival',

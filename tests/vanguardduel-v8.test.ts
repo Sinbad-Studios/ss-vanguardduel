@@ -4,13 +4,13 @@
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BY_ID, CARDS, HEROES, REQUIRED_LEVEL, requiredLevel, starterDeck } from '../public/games/vanguardduel/cards.js';
-import { HEX_MULT, MAX_LEVEL, TargetResolver, createBattle, damageFor, levelGrowth, resolveRound, turnOrder } from '../public/games/vanguardduel/engine.js';
-import { explained } from '../public/games/vanguardduel/actions.js';
-import { cardVisual, goldVisual } from '../public/games/vanguardduel/cardview.js';
-import { gateMessage } from '../public/games/vanguardduel/collection.js';
-import { healLabel, party, recovery, squadHeal } from '../public/games/vanguardduel/roster.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { BY_ID, CARDS, HEROES, REQUIRED_LEVEL, requiredLevel, starterDeck } from '../cards.js';
+import { HEX_MULT, MAX_LEVEL, TargetResolver, createBattle, damageFor, levelGrowth, resolveRound, turnOrder } from '../engine.js';
+import { explained } from '../actions.js';
+import { cardVisual, goldVisual } from '../cardview.js';
+import { gateMessage } from '../collection.js';
+import { healLabel, party, recovery, squadHeal } from '../roster.js';
+import * as meta from '../meta.js';
 
 const noon = Date.UTC(2026, 11, 16, 12);
 const MIN = 60000;
@@ -241,7 +241,7 @@ describe('v8.2 §2 four-slot victory loot', () => {
     const html = goldVisual(640, { action: 'claim:2', cls: 'prize', pressed: false, caption: 'Pick 3' });
     expect(html).toMatch(/^<button type="button" class="bcard gold-pouch prize"/);
     for (const part of ['data-do="claim:2"', 'aria-label="Gold pouch, 640 gold"', '+640 Gold', 'Treasure', 'Pick 3']) expect(html).toContain(part);
-    const ui = readFileSync(new URL('../public/games/vanguardduel/ui.js', import.meta.url), 'utf8');
+    const ui = readFileSync(new URL('../ui.js', import.meta.url), 'utf8');
     expect(ui).toMatch(/LOOT_DEAL = Object\.freeze\(\{ duration: 450, stagger: 110, scale: \.3 \}\)/);
     expect(ui).toContain('Watch Ad to Pick 3 Rewards');
   });
@@ -480,12 +480,12 @@ describe('v8.2 §4 tactical card pool', () => {
 
 describe('v8.2 §5 loadout drag-and-drop', () => {
   it('ships a shared drag for both editors: card ghost, slot reorder, hover label, live summary and touch hold', () => {
-    const src = readFileSync(new URL('../public/games/vanguardduel/collection.js', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../collection.js', import.meta.url), 'utf8');
     for (const part of ["closest('[data-gear], [data-slot]')", 'Drop to swap with slot ', 'Drop to equip in slot ', 'Requires Lv ', 'loadout-ghost',
       'drag-armed', 'd.preview?.(deck)', 'setTimeout(() => { if (drag && !drag.ghost) lift(drag.cx, drag.cy); }, 300)', "{ passive: false }"]) {
       expect(src, part).toContain(part);
     }
-    const css = readFileSync(new URL('../public/games/vanguardduel/cards.css', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../cards.css', import.meta.url), 'utf8');
     expect(css).toMatch(/#sheet\.drag-armed \[data-slot\] \{ animation:slot-pulse/);
     expect(css).toMatch(/#sheet \[data-slot\]\[data-drop\]::after \{ content:attr\(data-drop\)/);
   });

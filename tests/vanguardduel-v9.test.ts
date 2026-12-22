@@ -6,15 +6,15 @@
 // sound, and signature moves for every Unique and Majestic card.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BY_ID, CARDS, starterDeck } from '../public/games/vanguardduel/cards.js';
-import { createBattle, planningView, resolveRound } from '../public/games/vanguardduel/engine.js';
-import { MAJESTIC_ZOOM, PACE, SLOW_MO, timeline } from '../public/games/vanguardduel/animator.js';
-import { EFFECTS, LANDING, RELEASE, SoundtrackManager, VARIATION, hz, midi } from '../public/games/vanguardduel/sound.js';
-import { HOLD, holdStep, inspectorBox, inspectorHtml } from '../public/games/vanguardduel/inspect.js';
-import { EFFECTS as SIG_FX, MOVES, SIGNATURES, bodyAt, signatureOf } from '../public/games/vanguardduel/signature.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { BY_ID, CARDS, starterDeck } from '../cards.js';
+import { createBattle, planningView, resolveRound } from '../engine.js';
+import { MAJESTIC_ZOOM, PACE, SLOW_MO, timeline } from '../animator.js';
+import { EFFECTS, LANDING, RELEASE, SoundtrackManager, VARIATION, hz, midi } from '../sound.js';
+import { HOLD, holdStep, inspectorBox, inspectorHtml } from '../inspect.js';
+import { EFFECTS as SIG_FX, MOVES, SIGNATURES, bodyAt, signatureOf } from '../signature.js';
+import * as meta from '../meta.js';
 
-const dir = new URL('../public/games/vanguardduel/', import.meta.url);
+const dir = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name, dir), 'utf8');
 const deck = (hero, ids = []) => ({ hero, cards: [...new Set([...ids, ...starterDeck(hero)])].slice(0, 4) });
 function round(hero, ids, foes = ['tnk', 'swd', 'arc']) {

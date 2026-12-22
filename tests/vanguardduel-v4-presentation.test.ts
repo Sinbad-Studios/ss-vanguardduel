@@ -3,11 +3,11 @@
 // modules are untyped static ES modules (allowJs is off), so type checks add nothing here;
 // Vitest still runs every case. tests/vanguardduel.test.ts keeps its types.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BY_ID, starterDeck } from '../public/games/vanguardduel/cards.js';
-import { createBattle, resolveRound } from '../public/games/vanguardduel/engine.js';
-import { PACE, SLOW_MO, SPEEDS, cinematic, dashEase, popup, roundLength, timeAt, timeline, wallLength } from '../public/games/vanguardduel/animator.js';
-import { BOSS, COMBAT, CROSSFADE, MENU, NONE, PERCUSSION, STINGERS, SoundtrackManager, TAVERN, TRACKS, VOICES, stepSeconds } from '../public/games/vanguardduel/sound.js';
-import * as meta from '../public/games/vanguardduel/meta.js';
+import { BY_ID, starterDeck } from '../cards.js';
+import { createBattle, resolveRound } from '../engine.js';
+import { PACE, SLOW_MO, SPEEDS, cinematic, dashEase, popup, roundLength, timeAt, timeline, wallLength } from '../animator.js';
+import { BOSS, COMBAT, CROSSFADE, MENU, NONE, PERCUSSION, STINGERS, SoundtrackManager, TAVERN, TRACKS, VOICES, stepSeconds } from '../sound.js';
+import * as meta from '../meta.js';
 
 const deck = (hero, ids = []) => ({ hero, cards: [...new Set([...ids, ...starterDeck(hero)])].slice(0, 4) });
 function round(hero, ids, foes = ['tnk', 'swd', 'arc'], tweak = () => {}) {
