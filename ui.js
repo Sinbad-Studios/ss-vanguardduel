@@ -12,6 +12,7 @@ import { loadout, prize, tag } from './collection.js';
 import { HOLD, holdStep, inspectorBox, inspectorHtml } from './inspect.js';
 import { healLabel, heroStatus, remainingHpTime, squadHealLabel } from './roster.js';
 import { SoundtrackManager, MENU, TAVERN, COMBAT, BOSS } from './sound.js';
+import { TutorialManager } from './tutorial.js';
 import * as meta from './meta.js';
 
 const $ = id => document.getElementById(id);
@@ -23,6 +24,7 @@ const button = (action, label, style = '', disabled = false) =>
   `<button data-do="${action}" class="${style}" ${disabled ? 'disabled' : ''}>${label}</button>`;
 const tool = (action, mark, label, disabled = false) =>
   `<button data-do="${action}" aria-label="${label}" title="${label}" class="tool" ${disabled ? 'disabled' : ''}>${icon(mark, 22)}</button>`;
+const helpTool = () => '<button data-do="rules" aria-label="How to play and tutorial" title="How to play · Tutorial" class="tool help">?</button>';
 const badge = (hero, enemy = false) => `<span class="medal ${enemy ? 'enemy' : ''}">${portrait(hero, enemy)}</span>`;
 const heroName = hero => HEROES[hero].name;
 const wallet = () => `<div class="wallet">${unit('coin', profile.gold)}${unit('gem', profile.gems)}</div>`;
@@ -33,7 +35,7 @@ const marks = { Poison: 'skull', Burn: 'burn', Bleed: 'drop', 'Speed Up': 'speed
   Taunt: 'shield', 'Absolute Taunt': 'shield', Intercept: 'squad', Doom: 'hourglass', Exposed: 'hourglass' };
 
 let profile, selected, report, stage, match, battle, plan, playing, settled, view, log, notice, focus, loot;
-let planner, cpuPlan, menus, equipment, screen, prepared, cheered;
+let planner, cpuPlan, menus, equipment, screen, prepared, cheered, tutor;
 const audio = new SoundtrackManager(persist);
 
 function persist() {
@@ -135,6 +137,8 @@ function initProfile(data) {
   menus.tick();
   lobby();
   persist();
+  tutor ||= new TutorialManager(guideContext());
+  tutor.boot();
   if (profile.pendingDraft) {
     loot = profile.pendingDraft;
     const splash = $('sb-splash');
@@ -145,6 +149,52 @@ function initProfile(data) {
     });
     ready.observe(splash.parentNode, { childList: true });
   }
+}
+
+// What the v10 tutorial can see and do (tutorial.js owns the steps).
+function whereabouts() {
+  if (sponsor) return 'ad';
+  if (sheet.open) {
+    if (sheet.dataset.roster) return sheet.dataset.roster === 'squad' ? 'prep' : sheet.dataset.roster;
+    if (sheet.classList.contains('draft')) return 'draft';
+    return sheet.querySelector('.result') ? 'result' : sheet.dataset.camp || 'sheet';
+  }
+  return match ? settled ? 'settled' : playing ? 'resolving' : 'battle' : screen;
+}
+function guideContext() {
+  // The first hand card the squad can afford, for "queue a card".
+  const playable = () => match && view?.hand.find(c => !c.disabled && quote(battle, 0, plan.concat(c.key)).valid);
+  return {
+    profile: () => profile, save: persist, toast, sound: key => audio.play(key),
+    where: whereabouts, host: () => sheet.open ? sheet : $('game'),
+    round: () => battle?.round || 1, queued: () => plan?.length || 0,
+    won: () => battle?.winner === 0, canFight: () => meta.canFight(profile),
+    find(key) {
+      if (!['card', 'owner', 'seat', 'enemy'].includes(key)) return undefined;
+      const c = key === 'enemy' ? null : playable();
+      return !c ? null : key === 'card' ? hand.querySelector(`[data-key="${c.key}"]`) : key === 'seat' ? document.querySelector(`.vital[data-owner="${c.owner}"]`) : null;
+    },
+    // Fighters are drawn on the stage, so their boxes come from there.
+    box(key) {
+      if (key === 'owner') { const c = playable(); return c ? stage.hitBox(c.owner) : null; }
+      if (key === 'enemy') return battle.fighters.filter(f => f.side && f.hp > 0).map(f => stage.hitBox(f.id)).find(Boolean) || null;
+      return undefined;
+    },
+    go(place) {
+      if (place === 'first') return home(1);
+      if (place === 'recruit') { home(); return act('recruit'); }
+      home();
+      if (place !== 'prep') return;
+      // The next stage, or 1-1 while the frontier waits at the route fork.
+      stagePanel(profile.frontier, null);
+      if (!sheet.open) { home(1); stagePanel(1, null); }
+    },
+    skipped() {
+      profile.guide = false;
+      persist();
+      if (match) { match.guide = false; if (!settled && !playing) renderPlan(); }
+    },
+  };
 }
 
 function lineup() {
@@ -164,7 +214,7 @@ function lobby() {
   const { chapter, stage: n } = chapterOf(selected);
   const heroes = [...profile.squad, ...Object.keys(profile.roster).filter(id => !profile.squad.includes(id))];
   $('home').className = 'lobby';
-  $('home').innerHTML = `<div class="lobby-head">${tool('settings','settings','Settings')}${wallet()}${tool('rules','info','How to play')}</div>
+  $('home').innerHTML = `<div class="lobby-head">${tool('settings','settings','Settings')}${wallet()}${helpTool()}</div>
     <section class="lobby-art"><div class="wordmark"><h1>Vanguard</h1><div>Duel</div></div>${banner(lineup())}</section>
     <div class="lobby-foot">
       <div class="line-label"><small>Hero roster · ${profile.squad.length}/3 active</small>${button('barracks','Manage','link')}</div>
@@ -188,7 +238,7 @@ function home(level = profile.frontier, previous = 0, keep = false) {
   const previousChapter = previous && chapterOf(previous).chapter;
   const gate = previous && previousChapter !== chapter;
   const region = meta.region(chapter), chapterName = `Chapter ${chapter}`;
-  const tips = profile.guide && profile.frontier <= 3;
+  const tips = profile.guide && profile.frontier <= 3 && !tutor?.active;
   const team = profile.squad;
   const odds = meta.draftOdds(data);
   const replay = selected < profile.frontier && meta.canReplay(profile, selected) ? meta.replayInfo(profile, selected) : null;
@@ -213,12 +263,12 @@ function home(level = profile.frontier, previous = 0, keep = false) {
       <div class="difficulties">${Object.keys(meta.DifficultyMode).map(d=>button(`mode:${d}`, d, `${d} ${d === profile.difficulty ? 'chosen':''}`)).join('')}</div>
       <div class="star-total" role="status" aria-label="Chapter ${chapter} stars: ${stars.earned} of ${stars.max}. All chapters: ${total.earned} of ${total.max}"
         title="All chapters: ${total.earned} / ${total.max}">${icon('star', 17)}<b>${stars.earned}</b><span>/ ${stars.max}</span></div>
-      ${tool('difficulty','info','Difficulty details')}${wallet()}${tool('lobby', 'left', 'Back to Main Menu')}</header>
+      ${tool('difficulty','info','Difficulty details')}${helpTool()}${wallet()}${tool('lobby', 'left', 'Back to Main Menu')}</header>
     <section class="map-window" aria-label="${region}">${atlas(profile, chapter, selected)}
       <div class="chapter-ribbon">${tool(`chapter:${levelOf(chapter - 1, 10)}`, 'left', 'Previous chapter', chapter === 1)}
         <div><small>${chapterName}</small><h2>${region}</h2></div>
         ${tool(`chapter:${Math.min(profile.frontier,levelOf(chapter + 1, 10))}`, 'right', 'Next chapter', chapter >= upcoming.chapter)}</div>
-      ${tips ? button('skip', 'Skip tutorial', 'map-skip') : ''}
+      ${tips ? button('skip', 'Skip training', 'map-skip') : ''}
       ${selected !== profile.frontier ? button('home', `${icon('flag', 16)} Current stage`, 'map-return') : ''}
       ${gate ? `<div class="portal"><small>${chapterName}</small><h2>${region}</h2></div>` : ''}
     </section>
@@ -266,7 +316,7 @@ function settings() {
   panel('Settings', `<div class="stack">
     ${button('rate', `Battle speed <b>${profile.rate}×</b>`, 'row')}
     ${button('rules', `${icon('info')} How to play`)}
-    ${profile.guide ? button('skip', 'Skip tutorial') : ''}
+    ${profile.guide ? button('skip', 'Skip training') : ''}
     ${match ? button('leave', match.debug ? 'Exit trial' : 'Concede battle', 'danger') : ''}
     <div class="row"><p class="muted">Progress saves on this device.</p>${match ? '' : button('debug', 'Debug', 'link')}</div></div>`);
 }
@@ -292,6 +342,7 @@ function debugStart(auto) {
 }
 function rules() {
   panel('Field manual', `<div class="stack prose">
+    ${match ? '' : button('tutorial', `${icon('play', 18)} Play interactive tutorial`, 'primary replay-tutorial')}
     <h3>Build a queue</h3><p>Tap a card, then the hero who holds it (or tap the card twice), or drag it onto that hero, in the order you want them played. Hold a card to read it in full. Over the hero, arrows show every target: green for a strong matchup, red for weak, gold for neutral, with the HP it would leave or LETHAL!. The forecast ignores enemy cards and crits. Tap a queued card to withdraw it. A fighter can play up to four. Tap a portrait to inspect a fighter.</p>
     <h3>Share your energy</h3><p>Start with 3. Keep what you don’t spend. Each new round adds 2 energy (max 10) and 3 cards (max 12). With an empty queue, press Hold to bank the round.</p>
     <h3>Target tags</h3><p>Middle prefers the rear if the middle is empty. Lowest HP checks the actual number for enemies and the percentage for allies. Taunt, Stealth and Target Lock can redirect a single hit.</p>
@@ -418,7 +469,7 @@ function journal() {
 }
 
 function lesson() {
-  const guide = match.guide && battle.round === 1 ? match.level : 0;
+  const guide = match.guide && !tutor.active && battle.round === 1 ? match.level : 0;
   $('duel').dataset.lesson = guide;
   if (!guide || playing) { $('lesson').innerHTML = ''; return true; }
   const queued = view.hand.filter(c => plan.includes(c.key));
@@ -507,7 +558,7 @@ function renderPlan() {
     button(`aim:${f.part}`, f.part === 'core' ? 'Core' : 'Turret', f.part === battle.focus ? 'chosen' : '')).join('')}` : '';
   vitals(battle.fighters);
   battery();
-  const guide = match.guide && battle.round === 1;
+  const guide = match.guide && !tutor.active && battle.round === 1;
   // v7: the hand uses the shared card face. The art chip shows the queue
   // position, or the class matchup against the card's first enemy.
   hand.innerHTML = view.hand.map((c, i) => {
@@ -851,6 +902,7 @@ function route(action) {
       ${button('wipe', 'Reset save', 'danger')}${button('debug', 'Cancel')}</div>`, 'debug'); break;
     case 'wipe': initProfile(meta.newProfile()); persist(); break;
     case 'rules': rules(); break;
+    case 'tutorial': if (!match && !profile.pendingDraft) tutor.start(); break;
     case 'close': if (match && settled) result(battle.winner === 0); else close(); break;
     case 'lobby': lobby(); break;
     case 'chapter': home(+value); break;
@@ -1076,6 +1128,7 @@ function closeInspector(d) {
   d.card?.classList.remove('inspected');
   const box = $('inspector');
   if (box) box.hidden = true;
+  tutor.held();
 }
 
 // v7: a card is dropped on the hero who holds it. Each copy in the squad
