@@ -205,7 +205,6 @@
 }
 @media (max-width: 839px) {
   .adventure-bar .wallet { gap: 4px; }
-  .adventure-bar .tool[data-do='rules'] { display: none; }
   .adventure-bar .tool { width: 44px; }
   .choose-mode { font-size: 13px; padding: 5px 8px; }
   .adventure-bar h1 { display: flex; font-size: 12px; gap: 4px; position: static; transform: none; margin-left: auto; }

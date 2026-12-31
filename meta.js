@@ -3,6 +3,7 @@ import { HAZARDS, MAX_LEVEL, chapterOf, levelGrowth, levelOf, shuffle, statMulti
 export { MAX_LEVEL, levelGrowth };
 import { HEIGHT, branchName, forkStage, nextIds, nodeId, position } from './route.js';
 export { forkStage };
+import { tutorialState } from './tutorial.js';
 
 const SAVE_KEY = 'vanguardduel.v1';
 const ids = Object.keys(HEROES);
@@ -260,7 +261,7 @@ export function newProfile() {
     completedNodeIds: [], unlockedNodeIds: [nodeId(1,1)], stageRecords: {}, medbayAdAt: 0, lastHpSyncTimestamp: Date.now(),
     audioSettings: audioSettings(),
     inventoryCards: {}, stars: {}, wins: 0, rate: 1, tokens: 0, streak: 0,
-    purchases: {}, skins: {}, cosmetics: {}, achievements: [], patrols: {} };
+    purchases: {}, skins: {}, cosmetics: {}, achievements: [], patrols: {}, tutorial: tutorialState() };
   for (const hero of starters) recruit(p, hero);
   return p;
 }
@@ -275,6 +276,7 @@ export function load() {
       medbayAdAt: Number.isFinite(old.medbayAdAt) ? old.medbayAdAt : 0,
       lastHpSyncTimestamp: Number.isFinite(old.lastHpSyncTimestamp) ? old.lastHpSyncTimestamp : Date.now() };
     p.audioSettings = audioSettings(old.audioSettings);
+    p.tutorial = tutorialState(old.tutorial, old.frontier > 1 || old.wins > 0);
     p.rate = BATTLE_SPEEDS.includes(old.rate) ? old.rate : old.rate > 1 ? 1.5 : 1;
     p.inventoryCards = ownedCards || old.inventoryCards || stock || {};
     p.difficulty = Object.keys(DifficultyMode).find(d => d.toUpperCase() === selectedDifficulty || d === old.difficulty) || 'Normal';
